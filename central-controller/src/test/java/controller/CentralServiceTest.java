@@ -147,4 +147,24 @@ class CentralServiceTest {
         };
         assertEquals("B", dispatcher.assignElevator(1, 8));
     }
+    @Test
+    void testDispatchFailsWhenQuoteFailsOrTimesOut() {
+        var failingService = new CentralService(tracker, 10) {
+            @Override
+            java.util.concurrent.CompletableFuture<Quote> quote(ElevatorTracker.ElevatorInfo e, int floor) {
+                java.util.concurrent.CompletableFuture<Quote> failed =
+                        new java.util.concurrent.CompletableFuture<>();
+                failed.completeExceptionally(
+                        new java.util.concurrent.TimeoutException("Elevator timeout"));
+                return failed;
+            }
+
+            @Override
+            int notifyElevatorTrip(ElevatorTracker.ElevatorInfo e, int from, int to) {
+                return -1;
+            }
+        };
+
+        assertThrows(Exception.class, () -> failingService.dispatch(1, 8));
+    }
 }
