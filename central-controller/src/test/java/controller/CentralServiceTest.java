@@ -90,6 +90,10 @@ class CentralServiceTest {
     void testValidateTripRejectsSameOrInvalidFloors(int fromFloor, int toFloor) {
         assertThrows(InvalidFloorException.class, () -> service.assignElevator(fromFloor, toFloor));
     }
+    @Test
+    void testDispatchRejectsSamePickupAndDestinationFloor() {
+        assertThrows(InvalidFloorException.class, () -> service.dispatch(4, 4));
+    }
 
     @Test
     void testFindBestElevatorWhenAlreadyOnPickupFloor() {
