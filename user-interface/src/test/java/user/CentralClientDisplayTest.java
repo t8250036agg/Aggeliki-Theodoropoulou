@@ -90,6 +90,44 @@ public class CentralClientDisplayTest {
         assertTrue(error.contains("ΣΦΑΛΜΑ ΑΙΤΗΜΑΤΟΣ"));
         assertTrue(error.contains("Invalid floor"));
     }
+    @Test
+    public void testDisplayHandler_ZeroWaitSeconds() {
+        String response =
+                "{\"assignedElevator\":\"A\","
+                + "\"estimatedWaitSeconds\":0}";
+
+        String output = captureStandardOutput(
+                () -> DisplayHandler.showResponse(response));
+
+        assertNotNull(output);
+        assertTrue(output.contains("ΛΗΨΗ ΑΠΑΝΤΗΣΗΣ"));
+        assertTrue(output.contains("ανελκυστήρα: [A]"));
+        assertTrue(output.contains("0 sec"));
+    }
+
+    @Test
+    public void testDisplayHandler_NegativeWaitSeconds() {
+        String response =
+                "{\"assignedElevator\":\"A\","
+                + "\"estimatedWaitSeconds\":-5}";
+
+        String output = captureStandardOutput(
+                () -> DisplayHandler.showResponse(response));
+
+        assertNotNull(output);
+        assertTrue(output.contains("ΛΗΨΗ ΑΠΑΝΤΗΣΗΣ"));
+        assertTrue(output.contains("ανελκυστήρα: [A]"));
+    }
+
+    @Test
+    public void testDisplayHandler_MalformedJson() {
+        String response = "{\"assignedElevator\":\"A\"";
+
+        String output = captureStandardOutput(
+                () -> DisplayHandler.showResponse(response));
+
+        assertNotNull(output);
+    }
 
     // ================= HELPER METHODS =================
 
